@@ -1,419 +1,131 @@
-# 🇮🇳 IndiGram
+# IndiGram
 
-> **Dil Se Dil Tak • Private • Fast • Secure**  
-> Welcome to **IndiGram**, your private social messaging and multimedia platform designed for seamless communication. Connect with friends and family, share high-definition moments that matter, record fluid voice notes, and express yourself freely with built-in privacy protections.
-
----
-For Web Version please visit : https://indigram-web.netlify.app
-## 📑 Table of Contents
-1. [🌟 Welcome to IndiGram](#-welcome-to-indigram)
-2. [🚀 Getting Started: Account Setup & Login Flow](#-getting-started-account-setup--login-flow)
-   - [Mobile Sign-In Notice (Beta Access Approval)](#mobile-sign-in-notice-beta-access-approval)
-   - [Flow A: Returning Users (Instant Login)](#flow-a-returning-users-instant-login)
-   - [Flow B: New Users (2-Step Registration)](#flow-b-new-users-2-step-registration)
-   - [Session Protection Guarantee](#session-protection-guarantee)
-3. [🧭 App Layout & Navigation Overview](#-app-layout--navigation-overview)
-   - [The Floating Bottom Capsule Navbar](#the-floating-bottom-capsule-navbar)
-   - [Chats Tab Interface](#chats-tab-interface)
-   - [Stories Tab Interface](#stories-tab-interface)
-   - [Channels Tab Interface](#channels-tab-interface)
-   - [Settings Tab Interface](#settings-tab-interface)
-4. [👥 Connecting with Friends & Contacts](#-connecting-with-friends--contacts)
-   - [Starting a New Chat (Green Button)](#starting-a-new-chat-green-button)
-   - [Creating a New Group (Orange Button)](#creating-a-new-group-orange-button)
-   - [Global Username Search](#global-username-search)
-   - [Avatar Quick View & Contact Details Flow](#avatar-quick-view--contact-details-flow)
-   - [Chat Requests](#chat-requests)
-5. [💬 Mastering Chats & Messaging](#-mastering-chats--messaging)
-   - [Chat Input Bar Controls (Exact Layout)](#chat-input-bar-controls-exact-layout)
-   - [Text & Expressive Emojis](#text--expressive-emojis)
-   - [Giphy GIFs & Stickers (Smiley Button)](#giphy-gifs--stickers-smiley-button)
-   - [Camera Quick Capture (Camera Button)](#camera-quick-capture-camera-button)
-   - [Fluid Voice Notes with Live Waveform (Mic Button)](#fluid-voice-notes-with-live-waveform-mic-button)
-   - [Attachment Menu Drawer (+ Button)](#attachment-menu-drawer--button)
-   - [Fixed Date Timeline Header Pill](#fixed-date-timeline-header-pill)
-   - [Message Reactions & Management](#message-reactions--management)
-   - [Delivery Checkmarks Explained](#delivery-checkmarks-explained)
-   - [Offline Messaging (Outbox Sync)](#offline-messaging-outbox-sync)
-6. [📸 Sharing & Viewing Photos and Videos](#-sharing--viewing-photos-and-videos)
-   - [Clean Photo/Video Sharing (Real Captions Only)](#clean-photovideo-sharing-real-captions-only)
-   - [Sleek Full-Screen Media Viewer](#sleek-full-screen-media-viewer)
-   - [External Sharing (From Other Apps)](#external-sharing-from-other-apps)
-7. [✨ 24-Hour Stories (Status Updates)](#-24-hour-stories-status-updates)
-   - [Posting a Story from the Top Card](#posting-a-story-from-the-top-card)
-   - [Posting a Story from Bottom-Right Floating Buttons](#posting-a-story-from-bottom-right-floating-buttons)
-   - [Watching Friends' Stories](#watching-friends-stories)
-   - [Checking Who Viewed Your Story](#checking-who-viewed-your-story)
-8. [📢 Channels & Group Chats](#-channels--group-chats)
-   - [Creating a Channel (Top + Button)](#creating-a-channel-top--button)
-   - [Joining Channels via Link (Top Link Button)](#joining-channels-via-link-top-link-button)
-   - [Managing Group Chats](#managing-group-chats)
-9. [🔒 Privacy, Security & App Lock](#-privacy-security--app-lock)
-   - [Fingerprint & Face ID App Lock](#fingerprint--face-id-app-lock)
-   - [Custom Private Nicknames](#custom-private-nicknames)
-   - [Deleting Messages for Everyone](#deleting-messages-for-everyone)
-10. [❓ Frequently Asked Questions (FAQ)](#-frequently-asked-questions-faq)
+**IndiGram** is a cross-platform (Android, iOS, and Web PWA) real-time encrypted messaging, group/channel, stories, and WebRTC voice/video calling application built with **Expo (React Native)**, **Expo Router**, **Supabase**, and **Zero-Knowledge End-to-End Encryption (E2EE)**.
 
 ---
 
-## 🌟 Welcome to IndiGram
+## Key Features
 
-IndiGram is built from the ground up to provide a snappy, private, and delightful communication experience. Whether you are sending a quick message, recording fluid audio notes with live waveform visualization, browsing high-resolution photo albums in distraction-free full-screen mode, or following broadcast channels, IndiGram keeps you connected without clutter.
+### Messaging & Media
+- **1-on-1 Direct Messaging**: Real-time text, replies, forwarding, reactions, message editing, **Delete for Me**, and **Delete for Everyone** (tombstone + instant peer-to-peer broadcast).
+- **Rich Media Sharing**: Photos, multi-image albums, videos (with thumbnail & aspect-ratio caching), voice notes (waveform playback), documents, GIFs, and stickers.
+- **Offline-First & Outbox Queue**: Local persistence via **SQLite** on Mobile (`lib/services/local-db.service.native.ts`) and **IndexedDB** on Web (`lib/services/local-db.service.web.ts`), paired with `OutboxService` (`lib/services/outbox.service.ts`) for resilient retries and mid-flight send cancellation.
+- **0ms Optimistic UI**: Instant chat room opening and live home conversation banner updates (`sent`, `delivered`, `seen` ticks and media previews).
 
----
+### Groups, Channels & Stories
+- **Group Chats**: Role-based permissions (`creator`, `admin`, `member`), invite links, member management, replies, reactions, and media sharing.
+- **Broadcast Channels**: Public/private channels, scheduled posts, polls, comments, and silent notices.
+- **Stories**: Photo/video/text stories with background music (`story-music.service.ts`), view tracking, and story replies.
 
-## 🚀 Getting Started: Account Setup & Login Flow
+### WebRTC Voice & Video Calling
+- **1-on-1 Voice & Video Calls** (`lib/services/webrtc-call.service.ts`, `lib/services/call-signaling.service.ts`):
+  - Full-screen and **draggable Picture-in-Picture (PiP)** video call modal with front/back camera switching and local/remote stream swapping.
+  - Minimizable voice call banner in the global header with mute, speaker, and end controls.
+  - Hardware back-button minimization during active calls.
+  - Per-chat call history bubbles and a dedicated Call History screen with search and multi-select deletion (Mobile).
 
-### Mobile Sign-In Notice (Beta Access Approval)
-
-> [!IMPORTANT]
-> **Currently, automated mobile SMS OTP delivery is not enabled.** To log into the IndiGram app on your mobile device:
-> 1. **Submit Access Request**: Fill out the official Google Form below with your **10-digit Mobile Number** and a custom **6-digit Universal Code** (this code will serve as your verification OTP):  
->    👉 **[Click Here to Submit Access Form (https://forms.gle/rAR2TYF84WCKyxqb8)](https://forms.gle/rAR2TYF84WCKyxqb8)**
-> 2. **Developer Approval**: The developer will review and approve your mobile number and 6-digit universal code in the database.
-> 3. **Log In to the App**: Open IndiGram on your phone, enter your approved mobile number, tap **Continue**, and enter your registered **6-digit Universal Code** on the verification screen to sign in instantly!
-
----
-
-### Flow A: Returning Users (Instant Login)
-*For users who have already registered their profile and verified their email:*
-1. Open **IndiGram** and tap **Get Started**.
-2. Enter your approved 10-digit mobile number (`+91`).
-3. Tap **Continue** and enter your registered **6-digit Universal Code**.
-4. You will be taken **directly to the Chats Home screen in 0 seconds**! No repeated profile or email steps are required.
-
----
-
-### Flow B: New Users (2-Step Registration)
-*For users signing in for the very first time:*
-
-#### Step 1: Mobile Number & 6-Digit Code
-1. Open **IndiGram** and tap **Get Started**.
-2. Enter your approved 10-digit mobile number (`+91`) and tap **Continue**.
-3. Enter your registered **6-digit Universal Code** on the verification screen.
-4. Once verified, IndiGram automatically transitions you to **Profile Setup**.
-
-#### Step 2A: Profile Customization
-1. **Full Name**: Enter your name as you want your friends and contacts to see it.
-2. **Choose an @username**: IndiGram provides a smart suggested username (e.g., `@rahul.sharma`), or you can customize it with letters, numbers, dots, and underscores. Live validation checks handle availability immediately.
-3. **Profile Avatar**: Tap the circular camera icon on the avatar placeholder to choose a profile photo from your gallery.
-4. Tap **Continue** to move to account security.
-
-#### Step 2B: Account Security & Email Verification
-1. Enter your primary email address. This secures your identity and enables cloud profile recovery.
-2. Tap **Send Verification Code**.
-3. Check your email inbox for a 6-digit verification code.
-4. Enter the 6-digit code to finalize your profile. You will immediately land on your **Chats Home Screen**!
+### Multi-Device Web Companion
+- **QR Code & OTP Web Login**:
+  - **QR Code Pairing**: Browser generates a single-use `session_token` + ephemeral `e2eeSecret`; Android scans, encrypts auth tokens and local chat history snapshot, and stages `awaiting_browser` until the browser finishes syncing and confirms `authorized`.
+  - **Web OTP Login**: Server-side `web-otp-auth` Edge Function generates salted SHA-256 OTPs, delivers the code to the user's **IndiGram Security** service chat + Expo Push Notification, and verifies with attempt rate-limiting.
+- **Linked Devices Management**: View active Web sessions and terminate individual or all linked sessions in real time, updating both the Linked Devices modal and Official Security Service Chat.
 
 ---
 
-### Session Protection Guarantee
-- **Abandoned Registration Protection**: If you close, terminate, or kill the app midway through onboarding (before completing both your profile and email verification), IndiGram automatically wipes the uncompleted temporary session for your security.
-- When you reopen the app, it will **never leave an uncompleted account in a half-open state** or let anyone access your profile without authentication. You simply enter your mobile number and 6-digit code to start fresh.
+## Security & End-to-End Encryption Architecture
+
+1. **Zero-Knowledge Direct Message E2EE (`lib/services/e2ee.service.ts`)**:
+   - Uses `@noble/curves` (**X25519** / **Ed25519**), `@noble/hashes` (**HKDF-SHA256**), and `@noble/ciphers` (**XChaCha20-Poly1305**).
+   - Identity keys are stored in hardware-backed `expo-secure-store` on Native and WebCrypto/IndexedDB-protected storage on Web.
+   - Public key bundles are published to `public.user_key_bundles`; `indigram_msg_v2:` envelopes include both recipient-sealed ciphertext and a sender-self-sealed payload (`indigram-sender-seal-v2`) so the sender's own device can decrypt sent history without storing plaintext on the server.
+   - Safety numbers (`getSafetyNumber`) allow out-of-band key verification.
+2. **Encrypted Media & Cloud Backups**:
+   - Media files and cloud backups use authenticated encryption (`XChaCha20-Poly1305`) before upload to private Supabase Storage buckets (`chat_media`, `stories`).
+3. **Strict Row-Level Security (RLS) & Server-Side Auth**:
+   - `supabase/migrations/20261203_p0_security_rls_and_storage.sql` & `20261203_fix_qr_login_rls.sql` enforce `auth.uid()::text`-scoped RLS across `profiles`, `messages`, `chat_requests`, `stories`, `channels`, `channel_members`, and `web_auth_sessions`, with `SECURITY DEFINER` RPCs for unauthenticated QR polling (`poll_qr_login_session`), browser confirmation (`confirm_qr_login_session`), and official security alerts (`send_security_service_alert`).
+   - `supabase/functions/web-otp-auth/index.ts` handles Web OTP generation, salted SHA-256 hashing, 5-attempt lockout, and server-side push dispatch.
+4. **Web Security Headers (`netlify.toml`)**:
+   - Enforces `Content-Security-Policy`, `Strict-Transport-Security` (`preload`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`.
 
 ---
 
-## 🧭 App Layout & Navigation Overview
+## Tech Stack
 
-IndiGram features a modern, clean interface where all primary controls are easy to find and use.
-
-### The Floating Bottom Capsule Navbar
-At the bottom of the Home screen sits a centered, floating glassmorphic capsule pill navbar with 4 main tabs:
-1. 💬 **Chats** (First tab): Direct messages, groups, search, and active conversations.
-2. ⭕ **Stories** (Second tab): 24-hour disappearing photo, video, and text status updates.
-3. 📢 **Channels** (Third tab): Public broadcast channels, creator updates, and community feeds.
-4. ⚙️ **Settings** (Fourth tab): Profile management, privacy controls, biometric app lock, and chat preferences.
+- **Framework**: Expo SDK 58 (`expo`, `expo-router`, React 19, React Native 0.88)
+- **Backend & Realtime**: Supabase (PostgreSQL, Auth, Edge Functions, Realtime Broadcast & Postgres Changes, Storage)
+- **Cryptography**: `@noble/ciphers`, `@noble/curves`, `@noble/hashes`, `expo-crypto`, `expo-secure-store`
+- **Calling**: `react-native-webrtc`, `@config-plugins/react-native-webrtc`
+- **Media & UI**: `expo-image`, `expo-video`, `expo-audio`, `react-native-reanimated` 4, `expo-blur`
+- **Notifications**: `expo-notifications`, custom native module `modules/indigram-notifications`
 
 ---
 
-### Chats Tab Interface
-When on the **Chats** tab:
-- **Top Header**: IndiGram logo and branding.
-- **Top Search & Action Row**:
-  - **Search Bar** (Left & Center): Type to instantly filter chats, contacts, or message text.
-  - **New Group Button** (Middle-Right): Orange gradient circular button displaying a people icon with a small `+` badge. Tapping this opens the group creation screen directly.
-  - **New Chat Button** (Far-Right): Emerald green gradient circular button displaying a chat bubble icon with a small `+` badge. Tapping this opens your contact directory and username search to start a direct message.
-- **Chats List**: Displays all active conversations sorted by most recent activity.
-  - Tapping a conversation opens the chat room.
-  - Tapping any user's circular avatar opens the **Avatar Quick View Modal**.
+## Getting Started
 
----
+### Prerequisites
+- Node.js 20+
+- Expo CLI / EAS CLI (`npm i -g eas-cli`)
+- Netlify CLI (`npm i -g netlify-cli`) for Web deployments
+- Supabase project with migrations applied
 
-### Stories Tab Interface
-When switching to the **Stories** tab:
-- **Top Card ("My Status")**:
-  - Displays your avatar with a segmented status ring.
-  - On the right side of this card are two quick action buttons:
-    - 📷 **Camera Button**: Tap to quickly snap a photo or video story.
-    - ✏️ **Pencil Button**: Tap to write a text story with rich backgrounds.
-- **Recent Updates**: Chronological list of active stories from your contacts.
-- **Bottom-Right Floating Action Buttons (FAB)**:
-  - ✏️ **Small Upper Button (Pencil Icon)**: Opens the full-screen text status composer.
-  - 📷 **Large Lower Button (Camera Icon)**: Opens the camera story creator.
-
----
-
-### Channels Tab Interface
-When switching to the **Channels** tab:
-- **Top Search & Action Row**:
-  - **Search Bar** (Left & Center): Find public broadcast channels by keyword or category.
-  - **Create Channel Button** (Middle-Right): Glossy circular button with a `+` icon to launch the channel creation modal.
-  - **Join Channel Button** (Far-Right): Glossy circular button with a link icon to join any channel via an invite link.
-- **Channels Feed**: View updates, announcements, and polls from channels you follow.
-
----
-
-### Settings Tab Interface
-To open Settings, tap the **Settings** tab (4th tab on the floating bottom navigation bar):
-- **Profile Card**: Displays your photo, display name, `@username`, and registered mobile number.
-- **Account Settings**: Security settings, registered email, and session management.
-- **Privacy & Security**: Biometric / PIN App Lock, read receipts, and blocked accounts.
-- **Chats & Media**: Wallpaper options, auto-download preferences, and cache clearing.
-- **Log Out**: Safely sign out of your account.
-
----
-
-## 👥 Connecting with Friends & Contacts
-
-### Starting a New Chat (Green Button)
-1. On the **Chats** tab, look at the top search bar row.
-2. Tap the **Emerald Green Button** (`chatbubble-ellipses` with `+`) on the far right.
-3. Your synced phone contacts who are on IndiGram will be listed.
-4. Tap any contact name to launch their direct chat room immediately.
-
-### Creating a New Group (Orange Button)
-1. On the **Chats** tab, look at the top search bar row.
-2. Tap the **Orange Gradient Button** (`people` with `+`) located next to the search input.
-3. Select the contacts you wish to invite to the group.
-4. Enter a group title, optionally set a group icon, and tap **Create Group**.
-
-### Global Username Search
-1. Tap either the main search bar on the **Chats** tab or open the **New Chat** screen.
-2. Type any person's unique `@username` (for example, `@arjun_patel`).
-3. Matching global users appear with their avatar and verification status. Tap to open their profile or message them directly.
-
-### Avatar Quick View & Contact Details Flow
-- **Quick Avatar Preview**: On the Chats list, tap any contact's circular avatar photo. A sleek pop-up card appears showing their enlarged profile photo, full name, and two action buttons:
-  - 💬 **Chat Icon**: Opens their conversation immediately.
-  - ℹ️ **Info Icon**: Opens their full **Contact Details Page**.
-- **Contact Details Page**: Shows username, phone number, shared media grid, and notification options.
-- **Send IndiGram**: Tap the prominent **"Send IndiGram"** pill button on the contact page:
-  - If opened from the Home screen, it takes you directly into the chat room.
-  - Pressing Back from the chat room smoothly returns you to the Home screen without getting stuck in navigation loops.
-
-### Chat Requests
-- When someone who is not in your phone contacts messages you for the first time, IndiGram places it under a clean **Chat Request** banner.
-- You can read the message without triggering read receipts, then choose to **Accept** or **Decline**.
-
----
-
-## 💬 Mastering Chats & Messaging
-
-### Chat Input Bar Controls (Exact Layout)
-Inside any chat room, the bottom input bar is laid out for speed and simplicity:
-
-```
-+-------------------------------------------------------------------------------+
-| [+]  | Type a message...                        | [📷] [😊] [🎙️] OR [ 🚀 ]   |
-+-------------------------------------------------------------------------------+
-  ^                     ^                                      ^
-  |                     |                                      |
-Left (+):        Center: Multiline               Right: Dynamic Action Area
-Attachment       Message Input                   - When empty: Camera, Stickers, Mic
-Drawer                                           - When typing: Send Arrow (🚀)
+### Installation
+```bash
+npm install
 ```
 
-1. **Left Side — Attachment Button (`+`)**:
-   - A circular orange gradient button with a white `+` icon.
-   - Tapping it rotates the icon to an `x` and slides open the 5-option media drawer.
-2. **Center — Text Box**:
-   - Clean multiline input box with the placeholder `Type a message...`.
-3. **Right Side — Dynamic Action Area**:
-   - **When no text is typed**, three buttons are displayed side-by-side:
-     1. 📷 **Camera Button**: Orange gradient circle with a white camera icon. Opens the camera for photo/video capture.
-     2. 😊 **Sticker / GIF Button**: Orange gradient circle with a white smiley face (`happy`) icon. Opens Giphy stickers and trending GIFs.
-     3. 🎙️ **Microphone Button**: Orange gradient circle with a white mic icon. Press and hold to record a voice note with live soundwaves.
-   - **When text is typed**, the three buttons smoothly collapse into a single:
-     - 🚀 **Send Button**: Orange gradient circle with a white send arrow icon.
+### Environment Variables
+Create `.env` (never commit `.env.local` or service keys):
+```env
+EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+EXPO_PUBLIC_GIPHY_API_KEY=your-giphy-key
+```
+
+### Running Locally
+```bash
+# Start Expo dev server
+npm start
+
+# Run on Android
+npm run android
+
+# Run on Web
+npm run web
+```
+
+### Verification & Testing
+```bash
+# TypeScript check
+npm run typecheck
+
+# Unit & smoke tests
+npm test
+
+# Expo SDK compatibility diagnostics
+npm run doctor
+```
 
 ---
 
-### Text & Expressive Emojis
-- Type your message and tap the orange **Send Arrow** on the right.
-- Messages send with fluid animations and optimistic local delivery.
+## Building & Deploying
 
-### Giphy GIFs & Stickers (Smiley Button)
-- Tap the **Smiley Face Button** on the right of the input bar (when text is empty).
-- Search across millions of animated Giphy stickers and trending GIFs.
-- Tap any GIF to send it instantly with high-frame-rate rendering.
+### Web (Netlify)
+```bash
+npm run build:web
+netlify deploy --prod --dir=dist
+```
 
-### Camera Quick Capture (Camera Button)
-- Tap the **Camera Button** on the right of the input bar (when text is empty).
-- Quickly take a photo or hold to record a video clip, and send it directly into the chat.
+### Android APK (EAS Cloud)
+```bash
+# Preview APK (universal or arm64)
+npm run build:apk
+npm run build:apk:arm64
+```
 
-### Fluid Voice Notes with Live Waveform (Mic Button)
-1. **Hold to Record**: Press and hold the **Microphone Button** on the right side of the input bar. A dynamic soundwave bar appears that ripples in real-time based on your voice volume.
-2. **Slide Up to Lock**: Slide your finger upward towards the lock icon to keep recording hands-free.
-3. **Smooth Playback Preview**: You can pause and listen to your voice note before sending. The audio wave bar plays with a fluid progressive fill.
-4. **Send or Discard**: Tap **Send** to deliver, or tap the **Trash Can** icon to discard.
-
----
-
-### Attachment Menu Drawer (+ Button)
-Tapping the **`+` Button** on the left of the input bar opens a sleek drawer with 5 categorized options:
-- 🖼️ **Gallery** (Cyan): Select up to 30 high-resolution photos or videos from your phone.
-- 📷 **Camera** (Blue): Take a picture or record video directly.
-- 🎬 **Video** (Purple): Pick large video files up to 50MB.
-- 📄 **Document** (Green): Send PDF, DOCX, ZIP, or text files up to 25MB.
-- 🎵 **Audio** (Amber): Share audio files or recorded tracks up to 25MB.
-
----
-
-### Fixed Date Timeline Header Pill
-- As you scroll through message history, a pill-shaped date badge stays neatly fixed just beneath the chat header.
-- It dynamically updates to show the date (*Today*, *Yesterday*, or specific dates like *15 September 2026*), keeping you oriented without cluttering the screen.
-
-### Message Reactions & Management
-- **Quick Heart**: Double-tap any message bubble to react with a `❤️`.
-- **Reaction Picker**: Press and hold (long-press) any message to pick from emoji reactions (`❤️`, `😂`, `🔥`, `👍`, `🙏`, `🎉`).
-- **Options Menu**: While long-pressing a message, you can:
-  - **Copy**: Copies text to clipboard.
-  - **Reply**: Quotes the message directly above your input bar.
-  - **Delete for Me**: Removes the message locally from your device.
-  - **Delete for Everyone**: Permanently deletes the message for both you and the recipient (available for messages you sent).
-
-### Delivery Checkmarks Explained
-- ⏱️ **Clock Icon**: Message is queued in your offline outbox and will send when connected.
-- ✓ **Single Grey Tick**: Message has reached the IndiGram servers.
-- ✓✓ **Double Grey Ticks**: Message has been delivered to the recipient's device.
-- ✓✓ **Double Blue Ticks**: The recipient has opened and read your message.
-
-### Offline Messaging (Outbox Sync)
-- When your phone has weak or no network connectivity, you can continue typing and sending messages.
-- IndiGram stores them safely in your offline outbox with a clock icon.
-- As soon as your internet connection returns, outbox messages sync and deliver in order automatically.
-
----
-
-## 📸 Sharing & Viewing Photos and Videos
-
-### Clean Photo/Video Sharing (Real Captions Only)
-1. Tap the **`+` Button** on the left of the input bar and select **Gallery**.
-2. Select your desired photos or videos.
-3. **No Unwanted Auto-Captions**: IndiGram only attaches a caption if you deliberately type one in the caption field. It never inserts automated generic text like "1 photo" or "album".
-4. Tap **Send**.
-
-### Sleek Full-Screen Media Viewer
-Tapping any image or video in chat (or from a contact's media gallery) opens the high-performance media viewer:
-- **Top Control Bar**:
-  - Close button on the top-left.
-  - Download to device gallery and external share buttons on the top-right.
-- **Single-Tap Distraction-Free Mode**: Tap anywhere on the photo or video to smoothly hide the top header and bottom carousel for an uninterrupted, edge-to-edge view. Tap again to restore controls.
-- **Bottom Album Carousel**: When browsing a multi-photo album, a thumbnail strip at the bottom lets you flick and tap between photos with animated transitions.
-- **Pinch-to-Zoom**: Smooth multi-touch zoom allows you to inspect details up to 5x.
-
-### External Sharing (From Other Apps)
-- Send content directly to IndiGram from your web browser, YouTube, device photo gallery, or other apps using your phone's native **Share** menu.
-- Pick IndiGram, select your chat or group, and send instantly.
-
----
-
-## ✨ 24-Hour Stories (Status Updates)
-
-IndiGram Stories allow you to share moments that automatically disappear after 24 hours.
-
-### Posting a Story from the Top Card
-1. Switch to the **Stories** tab on the bottom navbar.
-2. At the top, look at the **My Status** card.
-3. On the right side of the card, tap:
-   - 📷 **Camera Icon**: To capture a photo or video story.
-   - ✏️ **Pencil Icon**: To write a colorful text story.
-
-### Posting a Story from Bottom-Right Floating Buttons
-1. On the **Stories** tab, locate the floating round action buttons on the bottom-right (above the navbar):
-   - ✏️ **Upper Button (Pencil)**: Creates a text story with customizable background gradients and typography.
-   - 📷 **Lower Button (Camera)**: Opens the camera story creator.
-2. Add your text or caption and tap **Share Story**.
-3. Your update is published to your contacts for 24 hours.
-
-### Watching Friends' Stories
-- Contacts with active stories show a bright status ring around their avatar.
-- Tap their name or avatar to watch.
-- Tap the **right side** of the screen to advance to the next slide, tap the **left side** to go back, or swipe down to exit.
-
-### Checking Who Viewed Your Story
-- Tap your own story on the Stories tab.
-- Swipe up from the bottom of the screen to view the live list of viewers and the exact times they saw your story.
-
----
-
-## 📢 Channels & Group Chats
-
-### Creating a Channel (Top + Button)
-1. Switch to the **Channels** tab on the bottom navbar.
-2. In the top row next to the search bar, tap the glossy **`+` Button**.
-3. Fill in the channel name, handle, description, and channel icon.
-4. Tap **Create Channel** to begin broadcasting to unlimited subscribers.
-
-### Joining Channels via Link (Top Link Button)
-1. On the **Channels** tab, tap the glossy **Link Button** in the top search row.
-2. Paste any channel invite link (e.g., `https://indigram.app/channel/join/example`).
-3. Preview the channel details and tap **Join Channel**.
-
-### Managing Group Chats
-1. Create a group anytime using the orange **New Group Button** in the top row of the **Chats** tab.
-2. In the group settings, admins can change the group icon, edit descriptions, promote co-admins, or share a direct invite link with friends.
-
----
-
-## 🔒 Privacy, Security & App Lock
-
-### Fingerprint & Face ID App Lock
-Keep your chats secure even if someone else holds your phone:
-1. Tap the **Settings** tab (4th tab on the floating bottom navbar).
-2. Go to **Privacy & Security** -> **App Lock**.
-3. Toggle on **Enable App Lock**.
-4. Authenticate with your fingerprint, facial recognition, or device lock PIN.
-5. Set your preferred auto-lock timeout:
-   - **Immediately** (locks as soon as you leave the app).
-   - **After 1 Minute**.
-   - **After 15 Minutes**.
-
-### Custom Private Nicknames
-- You can assign custom private nicknames to any contact from their Contact Details page.
-- Private nicknames are encrypted and stored solely on your device—no one else can ever see the nicknames you assign.
-
-### Deleting Messages for Everyone
-- Long-press any message you sent and select **Delete for Everyone**.
-- The message content is permanently erased from both your device and the recipient's device.
-
----
-
-## ❓ Frequently Asked Questions (FAQ)
-
-**Q: I didn't receive an SMS OTP on my mobile phone. How do I log in?**  
-A: During our current beta phase, automated SMS OTP delivery is disabled. To get login access, please fill out the [**Access Approval Form (https://forms.gle/rAR2TYF84WCKyxqb8)**](https://forms.gle/rAR2TYF84WCKyxqb8) with your 10-digit mobile number and a 6-digit universal code. Once approved by the developer, you can log in directly using those credentials.
-
-**Q: Where are the New Chat and New Group buttons?**  
-A: They are located at the top of the **Chats** tab, directly beside the search bar:
-- The **Orange Gradient Button** (`people` icon with `+`) creates a **New Group**.
-- The **Emerald Green Gradient Button** (`chatbubble` icon with `+`) starts a **New Chat**.
-
-**Q: Where is the Settings menu?**  
-A: Settings is the 4th tab on the centered, floating capsule navigation bar at the bottom of the screen.
-
-**Q: Where are the camera, sticker, and voice note buttons in a chat?**  
-A: 
-- The **`+` (Attachment)** button is on the **left side** of the input bar.
-- On the **right side** of the input bar (when the text box is empty): the **Camera**, **Smiley Face (Stickers/GIFs)**, and **Microphone** buttons are placed side-by-side. When you type text, they collapse into the orange **Send Arrow**.
-
-**Q: Do returning users have to re-enter email or profile details every time they log in?**  
-A: No. Once your profile and email are verified, future logins take you directly into your Chats screen in 0 seconds.
-
-**Q: What happens if I close the app midway during registration?**  
-A: For security, uncompleted registration sessions are wiped immediately when the app process terminates. Reopening the app prompts you to enter your approved mobile number and 6-digit code to start fresh.
-
----
-
-**Made with ❤️ for India and the World.**  
-*IndiGram — Dil Se Dil Tak.*
+### Supabase Setup
+1. Apply SQL migrations in `supabase/migrations/` (`20261203_p0_security_rls_and_storage.sql`, `20261203_p1_e2ee_key_bundles.sql`, `20261203_p2_features.sql`, `20261203_fix_channel_rls_recursion.sql`, `20261203_fix_qr_login_rls.sql`).
+2. Apply `supabase/push_notifications_trigger.sql` in the SQL Editor.
+3. Deploy the Edge Function:
+   ```bash
+   supabase functions deploy web-otp-auth
+   ```
